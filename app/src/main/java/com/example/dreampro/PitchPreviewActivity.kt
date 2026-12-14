@@ -88,7 +88,7 @@ class PitchPreviewActivity : AppCompatActivity() {
                 setBackgroundResource(R.drawable.bg_card)
                 setPadding(18, 12, 18, 12)
                 val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                lp.marginHorizontal = 6
+                lp.leftMargin = 6; lp.rightMargin = 6
                 layoutParams = lp
             }
 
