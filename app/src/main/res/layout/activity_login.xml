@@ -1,8 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#121212" android:gravity="center" android:orientation="vertical" android:padding="24dp">
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="WCC" android:textColor="#D32F2F" android:textSize="36sp" android:textStyle="bold" />
-    <EditText android:id="@+id/etUserName" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="24dp" android:background="#222222" android:hint="Team Name" android:padding="12dp" android:textColor="#FFFFFF" android:textColorHint="#888888" />
-    <EditText android:id="@+id/etPhone" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="12dp" android:background="#222222" android:hint="+91 Mobile Number" android:inputType="phone" android:padding="12dp" android:textColor="#FFFFFF" android:textColorHint="#888888" />
-    <EditText android:id="@+id/etOtp" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="12dp" android:background="#222222" android:hint="6-Digit OTP" android:inputType="number" android:padding="12dp" android:textColor="#FFFFFF" android:textColorHint="#888888" android:visibility="gone" />
-    <Button android:id="@+id/btnSendOtp" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="16dp" android:backgroundTint="#1B5E20" android:text="GET OTP" android:textColor="#FFFFFF" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/wcc_bg"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="WCC"
+        android:textColor="@color/wcc_red"
+        android:textSize="48sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.08" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="26dp"
+        android:text="WIN UP TO ₹1 CRORE • ENTRY JUST ₹30"
+        android:textColor="@color/wcc_gold"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Public Player &amp; Admin Login"
+            android:textColor="@color/wcc_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp"
+            android:text="Get ₹100 Welcome Bonus • Join ₹30 Mega Contest"
+            android:textColor="@color/wcc_green"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/etEmail"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="@color/wcc_surface_light"
+            android:hint="Email (Use admin@wcc.in for Admin)"
+            android:inputType="textEmailAddress"
+            android:paddingHorizontal="14dp"
+            android:textColor="@color/wcc_text_primary"
+            android:textColorHint="@color/wcc_text_secondary"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/etPassword"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="12dp"
+            android:background="@color/wcc_surface_light"
+            android:hint="Password (min 6 characters)"
+            android:inputType="textPassword"
+            android:paddingHorizontal="14dp"
+            android:textColor="@color/wcc_text_primary"
+            android:textColorHint="@color/wcc_text_secondary"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnLogin"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="18dp"
+            android:backgroundTint="@color/wcc_green"
+            android:text="LOGIN / REGISTER"
+            android:textColor="@color/wcc_text_primary"
+            android:textStyle="bold" />
+    </LinearLayout>
 </LinearLayout>
