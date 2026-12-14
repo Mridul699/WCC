@@ -1,0 +1,31 @@
+name: Build WCC Android APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+      - name: Setup google-services.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            echo "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          else
+            echo '{"project_info":{"project_number":"000000000000","project_id":"wcc-demo","storage_bucket":"wcc-demo.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:000000000000:android:0000000000000000","android_client_info":{"package_name":"com.example.dreampro"}},"api_key":[{"current_key":"AIzaSyDummyKeyForBuildTestOnly123456"}]}],"configuration_version":"1"}' > app/google-services.json
+          fi
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WCC-Debug-APK
+          path: app/build/outputs/apk/debug/app-debug.apk

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:padding="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Winning Team Chunein" android:textStyle="bold" />
+        <RadioGroup android:id="@+id/rgTeamWinner" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <RadioButton android:id="@+id/rbTeamA" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+            <RadioButton android:id="@+id/rbTeamB" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+        </RadioGroup>
+        <EditText android:id="@+id/etPlayerRuns" android:layout_width="match_parent" android:layout_height="48dp" android:hint="Captain Runs" android:inputType="number" />
+        <EditText android:id="@+id/etPlayerFours" android:layout_width="match_parent" android:layout_height="48dp" android:hint="Captain Fours (4s)" android:inputType="number" />
+        <EditText android:id="@+id/etPlayerSixes" android:layout_width="match_parent" android:layout_height="48dp" android:hint="Captain Sixes (6s)" android:inputType="number" />
+        <Button android:id="@+id/btnLockPrediction" android:layout_width="match_parent" android:layout_height="54dp" android:backgroundTint="#1B5E20" android:text="LOCK WCC TEAM" android:textColor="#FFFFFF" />
+    </LinearLayout>
+</ScrollView>
