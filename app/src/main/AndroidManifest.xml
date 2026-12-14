@@ -1,16 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
     <uses-permission android:name="android.permission.INTERNET" />
-    <application android:allowBackup="true" android:label="WCC" android:supportsRtl="true" android:theme="@style/Theme.MaterialComponents.Light.NoActionBar">
-        <activity android:name=".ui.LoginActivity" android:exported="true">
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="WCC"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.WCC">
+
+        <activity
+            android:name=".LoginActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".ui.HomeLobbyActivity" />
-        <activity android:name=".ui.TeamSelectionActivity" />
-        <activity android:name=".ui.PredictionActivity" />
-        <activity android:name=".ui.LeaderboardActivity" />
+
+        <activity android:name=".AdminLoginActivity" android:exported="false" />
+        <activity android:name=".MainActivity" android:exported="false" />
+        <activity android:name=".WalletActivity" android:exported="false" />
+        <activity android:name=".KycActivity" android:exported="false" />
+        <activity android:name=".SeasonLeaderboardActivity" android:exported="false" />
+        <activity android:name=".PrivateContestActivity" android:exported="false" />
+        <activity android:name=".MyTeamsActivity" android:exported="false" />
+        <activity android:name=".PitchPreviewActivity" android:exported="false" />
+        <activity android:name=".CreateTeamActivity" android:exported="false" />
+        <activity android:name=".CaptainActivity" android:exported="false" />
+        <activity android:name=".LeaderboardActivity" android:exported="false" />
+        <activity android:name=".AdminActivity" android:exported="false" />
     </application>
 </manifest>

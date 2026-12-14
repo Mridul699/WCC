@@ -72,13 +72,12 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Prize Breakdown Banner -->
     <TextView
         android:id="@+id/tvPrizeBreakdown"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:text="Full Pool (30L Users): 1st ₹1 Cr • 2nd ₹45 Lakh • 3rd ₹10 Lakh"
+        android:layout_marginBottom="6dp"
+        android:text="Full Pool (30L): 1st ₹1 Cr • 2nd ₹45 Lakh • 3rd ₹10 Lakh"
         android:textColor="@color/wcc_gold"
         android:textSize="11sp"
         android:textStyle="bold" />
@@ -88,7 +87,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
-        android:text="Joined: 1 / 30,00,000 • Current 1st: ₹100 (Scales with users)"
+        android:text="Joined: 0 / 30,00,000 • Max 10 Teams per User"
         android:textColor="@color/wcc_text_secondary"
         android:textSize="11sp" />
 
@@ -109,7 +108,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Entry ₹30 • Highest Points Wins"
+            android:text="My Teams: 0/10 • Entry ₹30"
             android:textColor="@color/wcc_text_primary"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -118,7 +117,7 @@
             android:id="@+id/tvCardAction"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="JOIN ₹30 ›"
+            android:text="MY TEAMS &amp; JOIN ›"
             android:textColor="@color/wcc_green"
             android:textSize="12sp"
             android:textStyle="bold" />

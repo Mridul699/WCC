@@ -36,7 +36,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Highest points wins! Live updates active."
+            android:text="Highest points wins! Up to 10 teams per user."
             android:textColor="@color/wcc_text_primary"
             android:textSize="12sp" />
     </LinearLayout>

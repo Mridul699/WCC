@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="wcc_bg">#0B0D12</color>
+    <color name="wcc_surface">#161922</color>
+    <color name="wcc_surface_light">#212634</color>
+    <color name="wcc_red">#E11D48</color>
+    <color name="wcc_red_dark">#881337</color>
+    <color name="wcc_green">#16A34A</color>
+    <color name="wcc_gold">#FACC15</color>
+    <color name="wcc_blue">#2563EB</color>
+    <color name="wcc_text_primary">#F8FAFC</color>
+    <color name="wcc_text_secondary">#94A3B8</color>
+    <color name="wcc_border">#2A3040</color>
+</resources>

@@ -24,14 +24,14 @@
             android:letterSpacing="0.06" />
 
         <TextView
-            android:id="@+id/btnOpenAdmin"
+            android:id="@+id/btnPointRules"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
             android:background="@drawable/bg_pill_red"
             android:paddingHorizontal="10dp"
             android:paddingVertical="5dp"
-            android:text="ADMIN"
+            android:text="MENU"
             android:textColor="@color/wcc_gold"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -41,9 +41,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_card"
-            android:paddingHorizontal="11dp"
+            android:paddingHorizontal="12dp"
             android:paddingVertical="5dp"
-            android:text="₹100"
+            android:text="₹100 +"
             android:textColor="@color/wcc_gold"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -53,7 +53,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
-            android:text="Exit"
+            android:text="Logout"
             android:textColor="@color/wcc_text_primary"
             android:textSize="12sp" />
     </LinearLayout>

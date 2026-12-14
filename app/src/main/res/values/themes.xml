@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.WCC" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/wcc_red</item>
+        <item name="colorPrimaryVariant">@color/wcc_red_dark</item>
+        <item name="colorOnPrimary">@color/wcc_text_primary</item>
+        <item name="colorSecondary">@color/wcc_green</item>
+        <item name="android:windowBackground">@color/wcc_bg</item>
+        <item name="android:statusBarColor">@color/wcc_red_dark</item>
+    </style>
+</resources>

@@ -16,7 +16,7 @@
             android:id="@+id/tvTeamMatchTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="IND vs AUS • Max 7 from 1 team"
+            android:text="IND vs AUS • Max 7 from 1 country"
             android:textColor="@color/wcc_text_secondary"
             android:textSize="12sp" />
 
@@ -43,6 +43,52 @@
                 android:text="Credits Left: 100.0"
                 android:textColor="@color/wcc_gold"
                 android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/filterAllCountry"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_red"
+                android:gravity="center"
+                android:text="ALL COUNTRIES"
+                android:textColor="@color/wcc_gold"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/filterCountryA"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_card"
+                android:gravity="center"
+                android:text="IND (15)"
+                android:textColor="@color/wcc_text_secondary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/filterCountryB"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_card"
+                android:gravity="center"
+                android:text="AUS (15)"
+                android:textColor="@color/wcc_text_secondary"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>

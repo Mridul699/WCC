@@ -1,4 +1,4 @@
-package com.wcc.fantasy.models
+package com.example.dreampro.models
 
 import java.io.Serializable
 import java.util.Locale
@@ -8,16 +8,23 @@ import kotlin.math.roundToLong
 data class MatchItem(
     val id: String = "",
     val series: String = "",
+    val format: String = "T20",
+    val category: String = "MEN",
     val teamA: String = "",
     val teamB: String = "",
     val startTime: String = "",
     val entryFee: Int = 30,
     val maxSpots: Long = 3000000L,
     val joinedSpots: Long = 0L,
-    val baseFirstPrize: Long = 10000000L,   // ₹1 Crore
-    val baseSecondPrize: Long = 4500000L,   // ₹45 Lakh
-    val baseThirdPrize: Long = 1000000L,    // ₹10 Lakh
-    val status: String = "UPCOMING",        // UPCOMING, LIVE, COMPLETED
+    val totalCollectedFee: Long = 0L,
+    val baseFirstPrize: Long = 10000000L,
+    val baseSecondPrize: Long = 4500000L,
+    val baseThirdPrize: Long = 1000000L,
+    val status: String = "UPCOMING",
+    val lineupAnnounced: Boolean = false,
+    val playingXI: List<String> = emptyList(),
+    val lastBallComment: String = "Match scheduled • Waiting for Toss & Playing XI",
+    val playerMatchPoints: Map<String, Double> = emptyMap(),
     val prizesDistributed: Boolean = false
 ) : Serializable {
 
@@ -47,13 +54,14 @@ data class PlayerItem(
     val id: String = "",
     val name: String = "",
     val team: String = "",
-    val role: String = "", // WK, BAT, AR, BOW
+    val role: String = "",
     val basePoints: Double = 0.0,
     val credits: Double = 8.5,
     val selectedBy: String = "65%",
     var isSelected: Boolean = false,
     var isCaptain: Boolean = false,
-    var isViceCaptain: Boolean = false
+    var isViceCaptain: Boolean = false,
+    var isPlayingXI: Boolean = false
 ) : Serializable
 
 data class UserTeamEntry(
@@ -63,8 +71,12 @@ data class UserTeamEntry(
     val matchTitle: String = "",
     val userEmail: String = "",
     val teamName: String = "",
+    val teamNumber: Int = 1,
     val captain: String = "",
     val viceCaptain: String = "",
+    val playerIds: List<String> = emptyList(),
     val playerNames: List<String> = emptyList(),
+    val backupPlayers: List<String> = emptyList(),
+    val contestCode: String = "MEGA30",
     val totalPoints: Double = 0.0
 ) : Serializable
