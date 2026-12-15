@@ -13,40 +13,41 @@ import com.google.firebase.messaging.RemoteMessage
 class WccMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
-        val title = remoteMessage.notification?.title
+        val title: String = remoteMessage.notification?.title
             ?: remoteMessage.data["title"]
             ?: "WCC Live Match Alert"
-        val body = remoteMessage.notification?.body
+        val body: String = remoteMessage.notification?.body
             ?: remoteMessage.data["body"]
             ?: "Playing XI & Toss update is live!"
         showNotification(title, body)
     }
 
     private fun showNotification(title: String, body: String) {
-        val channelId = "wcc_live_alerts"
-        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val cid: String = "wcc_live_alerts"
+        val ctx: Context = this
+        val manager = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
-                channelId,
+                cid,
                 "WCC Match & Wallet Alerts",
                 NotificationManager.IMPORTANCE_HIGH
             )
             manager.createNotificationChannel(channel)
         }
 
-        val intent = Intent(this, MainActivity::class.java).apply {
+        val intent = Intent(ctx, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
 
         val pendingIntent = PendingIntent.getActivity(
-            this,
+            ctx,
             0,
             intent,
             PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val builder: NotificationCompat.Builder = NotificationCompat.Builder(this, channelId)
+        val builder = NotificationCompat.Builder(ctx, cid)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(title)
             .setContentText(body)
@@ -55,6 +56,6 @@ class WccMessagingService : FirebaseMessagingService() {
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
 
-        manager.notify(System.currentTimeMillis().toInt(), builder.build())
+        manager.notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), builder.build())
     }
 }
