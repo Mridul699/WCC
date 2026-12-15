@@ -21,6 +21,7 @@ class MainActivity : AppCompatActivity() {
     private var myTeamCountsByMatch = mapOf<String, Int>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        FirestoreCacheManager.enableOfflinePersistence()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 

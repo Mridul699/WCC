@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/wcc_bg"
+    android:background="@drawable/bg_stadium_card"
     android:padding="14dp">
 
     <LinearLayout
@@ -32,7 +32,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_card"
+            android:background="@drawable/bg_stadium_card"
             android:orientation="vertical"
             android:padding="14dp">
 
