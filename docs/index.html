@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WCC Fantasy Cricket — Full Web Platform</title>
+  <style>
+    :root {
+      --bg-main: #090E18;
+      --bg-card: #0F1726;
+      --bg-input: #162033;
+      --border: #1E293B;
+      --gold: #FACC15;
+      --gold-soft: #FCE08B;
+      --green: #22C55E;
+      --red: #EF4444;
+      --blue: #2563EB;
+      --cyan: #38BDF8;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #12213D 0%, #050811 75%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .viewport-layout {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 18px;
+      padding: 0;
+    }
+    .pc-side-panel { display: none; }
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      position: relative;
+      padding-bottom: 78px;
+    }
+
+    @media (min-width: 960px) {
+      .viewport-layout {
+        max-width: 1260px;
+        margin: 0 auto;
+        padding: 18px 16px;
+      }
+      .pc-side-panel {
+        display: block;
+        width: 320px;
+        position: sticky;
+        top: 18px;
+      }
+      .app-shell {
+        min-height: calc(100vh - 36px);
+        border: 1px solid rgba(250, 204, 21, 0.38);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 22px 55px rgba(0, 0, 0, 0.72);
+        padding-bottom: 14px;
+      }
+      .bottom-nav {
+        position: sticky !important;
+        bottom: 0;
+        border-radius: 0 0 20px 20px;
+      }
+    }
+
+    .topbar {
+      background: linear-gradient(180deg, #1E1624 0%, #0F1726 100%);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(250,204,21,0.22);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .shield {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #B91C1C, #FACC15);
+      display: grid; place-items: center; font-weight: 900; color: #090E18; font-size: 12px;
+    }
+    .brand-title { font-weight: 800; font-size: 15px; color: var(--gold-soft); letter-spacing: 0.4px; }
+    .brand-sub { font-size: 10px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .wallet-pill {
+      background: #261E10; border: 1px solid var(--gold); color: var(--gold-soft);
+      padding: 5px 10px; border-radius: 20px; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .btn-mini {
+      background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+      padding: 5px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .btn-mini.danger { background: rgba(239,68,68,0.18); border-color: var(--red); color: #FCA5A5; }
+    .btn-mini.gold { background: rgba(250,204,21,0.16); border-color: var(--gold); color: var(--gold-soft); }
+
+    .screen { display: none; padding: 12px; animation: fadeIn 0.2s ease; flex: 1; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .card.gold-border { border-color: rgba(250,204,21,0.45); }
+    .card.cyan-border { border-color: rgba(56,189,248,0.45); }
+    .quick-play-banner {
+      background: linear-gradient(135deg, rgba(37,99,235,0.22), rgba(22,163,74,0.18), rgba(250,204,21,0.15));
+      border: 1px solid rgba(250,204,21,0.55);
+      border-radius: 16px; padding: 13px; margin-bottom: 12px;
+    }
+    .sec-title {
+      font-size: 12px; font-weight: 800; color: var(--gold);
+      letter-spacing: 0.6px; margin-bottom: 10px; text-transform: uppercase;
+    }
+    .pills-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .pill {
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .pill.active { background: #282112; border-color: var(--gold); color: var(--gold-soft); }
+
+    .match-hero {
+      background: radial-gradient(circle at top, #1A2E26 0%, #0F1726 75%);
+      border: 1px solid rgba(250,204,21,0.4); border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .ribbon-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 10px; font-weight: 700; }
+    .ribbon { background: #1E3A8A; color: #93C5FD; padding: 4px 8px; border-radius: 6px; }
+    .ribbon.toss { background: rgba(34,197,94,0.18); color: #86EFAC; border: 1px solid rgba(34,197,94,0.4); }
+    .teams-vs { display: flex; justify-content: space-between; align-items: center; text-align: center; margin: 10px 0; }
+    .team-badge {
+      width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center;
+      font-weight: 900; font-size: 16px; margin: 0 auto 6px;
+      background: linear-gradient(135deg, #1E3A8A, #0F766E); color: #FACC15;
+    }
+    .team-badge.csk { background: linear-gradient(135deg, #FACC15, #CA8A04); color: #090E18; }
+    .team-badge.mi { background: linear-gradient(135deg, #2563EB, #1D4ED8); color: #FFFFFF; }
+    .team-badge.rcb { background: linear-gradient(135deg, #DC2626, #991B1B); color: #FACC15; }
+    .team-badge.kkr { background: linear-gradient(135deg, #6D28D9, #4C1D95); color: #FACC15; }
+    .timer-box {
+      background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45);
+      color: #FCA5A5; padding: 6px 12px; border-radius: 20px; font-weight: 700; font-size: 12px;
+    }
+    .progress-wrap { background: #1E293B; height: 10px; border-radius: 10px; overflow: hidden; margin: 8px 0; }
+    .progress-fill { background: linear-gradient(90deg, #EAB308, #FDE047); height: 100%; border-radius: 10px; transition: width 0.3s ease; }
+
+    .meter-strip {
+      background: #131D31; border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 10px; margin-bottom: 10px; font-size: 11px;
+    }
+    .usdt-preview-box {
+      background: #111E33;
+      border: 1px solid rgba(56,189,248,0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .over-balls { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .ball-dot {
+      width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 11px; font-weight: 800; background: #1E293B; border: 1px solid #334155;
+    }
+    .ball-dot.six { background: rgba(250,204,21,0.22); border-color: var(--gold); color: var(--gold-soft); }
+    .ball-dot.four { background: rgba(34,197,94,0.22); border-color: var(--green); color: #86EFAC); }
+    .ball-dot.wkt { background: rgba(239,68,68,0.25); border-color: var(--red); color: #FCA5A5; }
+
+    .btn { width: 100%; padding: 11px; border: none; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; margin-top: 8px; }
+    .btn-gold { background: linear-gradient(180deg, #FDE047, #EAB308); color: #090E18; }
+    .btn-green { background: #16A34A; color: #FFFFFF; }
+    .btn-blue { background: #2563EB; color: #FFFFFF; }
+    .btn-cyan { background: #0284C7; color: #FFFFFF; }
+    .btn-red { background: #DC2626; color: #FFFFFF; }
+    .btn-dark { background: #1E293B; color: #F8FAFC; border: 1px solid #334155; }
+
+    input, textarea, select {
+      width: 100%; background: var(--bg-input); border: 1px solid #334155;
+      color: var(--text); padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 8px; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--gold); }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+    .pitch {
+      background: repeating-linear-gradient(180deg, #166534 0px, #166534 26px, #15803D 26px, #15803D 52px);
+      border: 2px solid rgba(255,255,255,0.2); border-radius: 16px; padding: 14px 8px; text-align: center;
+    }
+    .pitch-cat { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #DCFCE7; margin: 8px 0 6px; text-transform: uppercase; }
+    .pitch-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .player-chip {
+      background: rgba(9,14,24,0.9); border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 10px; padding: 6px 8px; min-width: 88px; cursor: pointer; position: relative;
+    }
+    .player-chip.selected { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+    .badge-c {
+      position: absolute; top: -7px; left: -5px; background: var(--gold);
+      color: #090E18; font-size: 9px; font-weight: 900; padding: 2px 5px; border-radius: 99px;
+    }
+    .badge-vc {
+      position: absolute; top: -7px; right: -5px; background: var(--cyan);
+      color: #090E18; font-size: 9px; font-weight: 900; padding: 2px 5px; border-radius: 99px;
+    }
+
+    .qr-box {
+      background: #FFFFFF; color: #090E18; width: 156px; height: 156px;
+      margin: 10px auto; border-radius: 12px; display: grid; place-items: center; padding: 10px; text-align: center;
+    }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+    .stat-box { background: #131D31; border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; }
+    .stat-val { font-size: 15px; font-weight: 800; color: var(--text); }
+    .stat-lbl { font-size: 10px; color: var(--muted); }
+    .avatar-wrap { text-align: center; margin-bottom: 10px; }
+    .avatar { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); background: #1E293B; }
+    .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 12px; gap: 8px; }
+    .tx-item:last-child { border-bottom: none; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; width: 100%; max-width: 440px;
+      background: #0B111E; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px; z-index: 30;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 10px;
+      font-weight: 700; padding: 6px 2px; border-radius: 12px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .nav-btn.active { background: #282112; color: var(--gold-soft); border: 1px solid rgba(250,204,21,0.5); }
+    .toast {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+      background: #1E293B; border: 1px solid var(--gold); color: #FFFFFF;
+      padding: 9px 14px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      z-index: 50; display: none; max-width: 90%; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="viewport-layout">
+    <!-- LEFT PC PANEL -->
+    <aside class="pc-side-panel">
+      <div class="card gold-border">
+        <div class="sec-title">🏏 LIVE MATCH & OVER TRACKER</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>MI vs CSK</strong>
+          <span style="background:#DC2626;color:#FFF;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:800;">• LIVE</span>
+        </div>
+        <div style="font-size:20px;font-weight:900;color:var(--gold-soft);margin:4px 0;" id="pcLiveScore">MI 168/4 (18.2 Ov)</div>
+        <div style="font-size:11px;color:#4ADE80;" id="pcBallFeed">Last ball: SIX by S. Yadav (+14 pts)</div>
+        <div class="over-balls" id="pcOverBalls"></div>
+        <button class="btn btn-dark" onclick="simulateNextBall()">⚡ SIMULATE NEXT BALL</button>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">🎁 DAILY STREAK REWARD</div>
+        <div class="tx-item"><span>Active Streak</span><strong style="color:var(--gold);"><span id="pcStreak">1</span> Day 🔥</strong></div>
+        <div class="tx-item"><span>Player Level</span><strong style="color:#4ADE80;">LVL <span id="pcLevel">1</span> (<span id="pcXp">100</span> XP)</strong></div>
+        <button class="btn btn-green" onclick="claimDailyBonus()">CLAIM DAILY ₹25 BONUS</button>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">⚡ INSTANT PLAY</div>
+        <button class="btn btn-gold" style="margin-top:0;" onclick="oneTapInstantPlay()">ONE-TAP QUICK ENTRY (₹30)</button>
+      </div>
+    </aside>
+
+    <!-- CENTER APP SHELL -->
+    <div class="app-shell">
+      <div class="topbar">
+        <div class="brand">
+          <div class="shield">WCC</div>
+          <div>
+            <div class="brand-title">WCC FANTASY</div>
+            <div class="brand-sub" id="topUserSub">LVL 1 • 🔥 1d</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="wallet-pill" onclick="switchScreen('wallet')">₹<span id="topBalance">0</span> +</div>
+          <button class="btn-mini" onclick="openAuthModal()">Login</button>
+          <button class="btn-mini danger" onclick="openAdminGate()">Admin</button>
+        </div>
+      </div>
+
+      <!-- 1. HOME SCREEN -->
+      <div id="screen-home" class="screen active">
+        <div class="quick-play-banner">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:12px;font-weight:900;color:var(--gold-soft);">🎁 WELCOME PACK & DAILY STREAK</div>
+              <div style="font-size:11px;color:#E2E8F0;margin-top:2px;">Instant XI + Contest Entry or claim daily bonus!</div>
+            </div>
+            <button class="btn-mini gold" onclick="claimDailyBonus()">+₹25 CLAIM</button>
+          </div>
+          <button class="btn btn-gold" onclick="oneTapInstantPlay()">⚡ ONE-TAP PLAY NOW (AUTO XI + ENTRY)</button>
+        </div>
+
+        <div class="pills-row">
+          <div class="pill active" onclick="filterMatches('ALL', this)">IPL 2026</div>
+          <div class="pill" onclick="filterMatches('T20', this)">T20</div>
+          <div class="pill" onclick="filterMatches('ODI', this)">ODI</div>
+          <div class="pill" onclick="filterMatches('TEST', this)">TEST</div>
+          <div class="pill" onclick="filterMatches('WPL', this)">WPL</div>
+        </div>
+
+        <div id="matchesContainer"></div>
+      </div>
+
+      <!-- 2. CONTESTS SCREEN -->
+      <div id="screen-contests" class="screen">
+        <div class="card gold-border">
+          <div class="sec-title" id="contestMatchHeading">CONTESTS: CSK vs MI</div>
+
+          <div class="card" style="background:#131D31;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>MEGA GRAND LEAGUE</strong>
+              <span style="color:var(--gold);font-weight:800;">Entry: ₹30</span>
+            </div>
+            <div style="font-size:18px;font-weight:900;color:var(--gold-soft);margin:6px 0;">Prize Pool: ₹1,00,00,000 (1 Crore)</div>
+            <div style="font-size:11px;color:var(--muted);">Rank #1: ₹10 Lakhs • #2–10: ₹1 Lakh • #11–100: ₹10k</div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:72%;"></div></div>
+            <button class="btn btn-gold" onclick="joinContestFlow('Mega Grand League', 30)">ENTER CONTEST NOW (₹30)</button>
+            <button class="btn btn-dark" onclick="togglePrizeSlab()">VIEW PRIZE BREAKUP TABLE</button>
+            <div id="prizeSlabBox" style="display:none;margin-top:8px;font-size:11px;color:#CBD5E1;background:#0B111E;padding:8px;border-radius:10px;">
+              <div>• Rank #1 — ₹10,00,000</div>
+              <div>• Rank #2 to #10 — ₹1,00,000 each</div>
+              <div>• Rank #11 to #100 — ₹10,000 each</div>
+              <div>• Rank #101 to #5,000 — ₹250 each</div>
+            </div>
+          </div>
+
+          <div class="card" style="background:#131D31;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>HEAD-TO-HEAD (1 vs 1)</strong>
+              <span style="color:#4ADE80;font-weight:800;">Prize: ₹90</span>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">Winner Takes All • 2 Spots</div>
+            <button class="btn btn-green" onclick="joinContestFlow('Head-to-Head (1v1)', 50)">ENTER H2H (₹50)</button>
+          </div>
+
+          <div class="card" style="background:#131D31;margin-bottom:0;">
+            <div class="sec-title">PRIVATE LEAGUE</div>
+            <div style="display:flex;gap:8px;">
+              <input id="privateCodeInput" placeholder="Enter Invite Code (e.g. WCC2026)" style="margin-bottom:0;" />
+              <button class="btn btn-blue" style="width:auto;margin-top:0;white-space:nowrap;" onclick="joinPrivateCode()">JOIN</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. CREATE TEAM SCREEN -->
+      <div id="screen-team" class="screen">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div class="sec-title" style="margin:0;">MULTI-TEAM BUILDER</div>
+            <div style="font-size:12px;font-weight:800;color:var(--gold-soft);">Selected: <span id="selectedCount">11</span>/11</div>
+          </div>
+
+          <div class="pills-row" style="margin-bottom:6px;">
+            <div class="pill active" id="slot-0" onclick="switchTeamSlot(0)">Team 1</div>
+            <div class="pill" id="slot-1" onclick="switchTeamSlot(1)">Team 2</div>
+            <div class="pill" id="slot-2" onclick="switchTeamSlot(2)">Team 3</div>
+            <div class="pill" onclick="cloneActiveTeam()">📋 Clone</div>
+          </div>
+
+          <div class="meter-strip" id="roleCreditMeter">
+            WK: 1 • BAT: 4 • AR: 3 • BOW: 3 • Credits Left: 8.5 / 100.0
+          </div>
+
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button class="btn-mini" style="flex:1;padding:8px;" onclick="smartAutoPickXi()">✨ SMART AUTO-PICK 11</button>
+            <button class="btn-mini" style="flex:1;padding:8px;" onclick="rotateCaptainVc()">👑 SWAP C / VC</button>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">Tap player to toggle • Double-tap to cycle C (2x) / VC (1.5x)</div>
+
+          <div class="pitch" id="pitchContainer"></div>
+          <button class="btn btn-gold" onclick="saveFantasyTeam()">SAVE TEAM & ENTER LIVE RANKINGS</button>
+        </div>
+      </div>
+
+      <!-- 4. WALLET, QR DEPOSIT & INR -> USDT TRANSFER SCREEN -->
+      <div id="screen-wallet" class="screen">
+        <div class="card gold-border" style="text-align:center;">
+          <div style="font-size:11px;color:var(--muted);">TOTAL WALLET BALANCE</div>
+          <div style="font-size:28px;font-weight:900;color:var(--gold);margin:4px 0;">₹<span id="walletMainBalance">0.00</span></div>
+          <div style="font-size:11px;color:var(--muted);">Deposit: ₹<span id="balDeposit">0</span> | Winnings: ₹<span id="balWinnings">0</span> | Bonus: ₹<span id="balBonus">0</span></div>
+        </div>
+
+        <!-- INR TO USDT CONVERTER & TRADING PLATFORM SEND -->
+        <div class="card cyan-border">
+          <div class="sec-title" style="color:var(--cyan);">💱 CONVERT INR TO USDT & SEND TO TRADING</div>
+
+          <label>INR Amount to Convert (₹)</label>
+          <input id="inrToUsdtInput" type="number" value="860" min="50" oninput="updateUsdtConversionPreview()" />
+
+          <label>Select Network</label>
+          <select id="usdtNetwork" onchange="updateUsdtConversionPreview()">
+            <option value="TRC20 (Tron)">TRC20 (Tron) • Fee 1 USDT</option>
+            <option value="BEP20 (BNB Chain)">BEP20 (BNB Chain) • Fee 0.5 USDT</option>
+            <option value="Polygon">Polygon • Fee 0.5 USDT</option>
+          </select>
+
+          <label>Trading Platform / External USDT Wallet Address</label>
+          <input id="usdtDestAddress" type="text" placeholder="Paste USDT deposit address (e.g. T... or 0x...)" />
+
+          <div class="usdt-preview-box" id="usdtCalcBox">
+            Rate: ₹86.00 / USDT • Gross: 10.00 USDT • Est. Receivable: <strong>9.00 USDT</strong>
+          </div>
+
+          <button class="btn btn-cyan" onclick="submitUsdtTransferRequest()">CONVERT INR & SEND TO TRADING PLATFORM</button>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">ADD CASH VIA UPI QR & UTR</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg-input);padding:8px 10px;border-radius:10px;margin-bottom:8px;">
+            <span style="font-size:12px;font-weight:700;" id="upiIdText">wccfantasy@okicici</span>
+            <button class="btn-mini" onclick="copyText('wccfantasy@okicici', 'UPI ID Copied!')">COPY UPI</button>
+          </div>
+
+          <div class="qr-box">
+            <div>
+              <div style="font-weight:900;font-size:13px;">WCC UPI QR</div>
+              <svg width="96" height="96" viewBox="0 0 24 24" fill="#090E18" style="margin:4px auto;display:block;">
+                <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10 0h2v2h-2v-2zm4 0h2v4h-2v-4zm-4 4h4v2h-4v-2zm-2-6h2v4h-2v-4z"/>
+              </svg>
+              <div style="font-size:9px;color:#334155;">Scan with GPay / PhonePe / Paytm</div>
+            </div>
+          </div>
+
+          <div class="pills-row" style="justify-content:center;margin-top:8px;">
+            <div class="pill" onclick="setDepositAmt(50)">+₹50</div>
+            <div class="pill active" onclick="setDepositAmt(100)">+₹100</div>
+            <div class="pill" onclick="setDepositAmt(200)">+₹200</div>
+            <div class="pill" onclick="setDepositAmt(500)">+₹500</div>
+          </div>
+
+          <label>Amount (₹)</label>
+          <input id="depAmount" type="number" value="100" />
+          <label>12-Digit UTR / Ref Number</label>
+          <input id="depUtr" type="text" maxlength="12" placeholder="e.g. 435289124501" />
+          <button class="btn btn-green" onclick="submitUtrDeposit()">SUBMIT PAYMENT FOR ADMIN APPROVAL</button>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">RECENT TRANSACTIONS</div>
+          <div id="walletTxList"></div>
+        </div>
+      </div>
+
+      <!-- 5. LIVE LEADERBOARD & COMMENTARY SCREEN -->
+      <div id="screen-leaderboard" class="screen">
+        <div class="card gold-border">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>CSK vs MI</strong>
+            <span style="background:#DC2626;color:#FFF;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:800;">• LIVE</span>
+          </div>
+          <div style="font-size:22px;font-weight:900;margin:6px 0;" id="liveScoreBig">MI 168/4 <span style="font-size:13px;font-weight:500;color:var(--muted);">(18.2 Overs)</span></div>
+          <div style="font-size:11px;color:#4ADE80;" id="liveBallSub">Last ball: SIX by S. Yadav (+14 pts) • CRR: 9.16</div>
+          <div class="over-balls" id="mobileOverBalls"></div>
+          <button class="btn btn-dark" onclick="simulateNextBall()">⚡ SIMULATE NEXT BALL & UPDATE POINTS</button>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">LIVE STANDINGS (MEGA CONTEST)</div>
+          <div id="leaderboardList"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">🎙 BALL-BY-BALL COMMENTARY FEED</div>
+          <div id="commentaryFeed"></div>
+        </div>
+      </div>
+
+      <!-- 6. USER PROFILE SCREEN -->
+      <div id="screen-profile" class="screen">
+        <div class="card">
+          <div class="avatar-wrap">
+            <img id="profileAvatar" class="avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='%231E293B'/><text x='50' y='58' font-size='34' text-anchor='middle' fill='%23FACC15' font-family='sans-serif'>WCC</text></svg>" alt="Profile" />
+            <div style="margin-top:8px;">
+              <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)" />
+              <button class="btn-mini" onclick="document.getElementById('photoInput').click()">EDIT PHOTO</button>
+            </div>
+            <div style="font-weight:800;font-size:16px;margin-top:6px;" id="profileDisplayHeader">WCC Player</div>
+            <div style="font-size:11px;color:var(--muted);" id="profileSubHeader">player@wcc.in • Fav: CSK</div>
+          </div>
+
+          <div class="stat-grid" style="margin-bottom:12px;">
+            <div class="stat-box"><div class="stat-val" id="stMatches">12</div><div class="stat-lbl">Matches</div></div>
+            <div class="stat-box"><div class="stat-val" id="stContests">28</div><div class="stat-lbl">Contests</div></div>
+            <div class="stat-box"><div class="stat-val" style="color:#4ADE80;" id="stWins">15</div><div class="stat-lbl">Wins</div></div>
+            <div class="stat-box"><div class="stat-val" style="color:var(--gold);" id="stRate">54%</div><div class="stat-lbl">Win Rate</div></div>
+          </div>
+
+          <div class="sec-title">PERSONAL DETAILS</div>
+          <label>Full Name</label>
+          <input id="profName" placeholder="Enter Full Name" />
+          <label>Father Name</label>
+          <input id="profFather" placeholder="Enter Father Name" />
+          <label>Email ID</label>
+          <input id="profEmail" type="email" placeholder="Enter Email ID" />
+          <label>Full Address</label>
+          <textarea id="profAddress" rows="2" placeholder="Enter Complete Address"></textarea>
+          <label>Favorite IPL Team</label>
+          <input id="profFavTeam" placeholder="CSK / MI / RCB / KKR" />
+          <button class="btn btn-green" onclick="saveUserProfile()">SAVE PROFILE DETAILS</button>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">WITHDRAWAL & KYC STATUS (<span id="kycBadge" style="color:#FACC15;">NOT SUBMITTED</span>)</div>
+          <label>PAN Number</label>
+          <input id="kycPan" maxlength="10" placeholder="ABCDE1234F" />
+          <label>Payout UPI ID</label>
+          <input id="withdrawUpi" placeholder="yourname@okaxis" />
+          <label>Withdrawal Amount (Min ₹100)</label>
+          <input id="withdrawAmt" type="number" placeholder="100" />
+          <button class="btn btn-gold" onclick="requestUserWithdrawal()">SUBMIT KYC & REQUEST WITHDRAWAL</button>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">☁️ FIREBASE CLOUD SYNC (OPTIONAL)</div>
+          <label>Firebase Project ID (e.g. wcc-fantasy)</label>
+          <input id="fbProjectId" placeholder="wcc-fantasy" />
+          <button class="btn btn-blue" onclick="connectFirebaseCloud()">LINK FIREBASE PROJECT SYNC</button>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">REFER & EARN</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong id="refCodeLabel">WCC699PRO</strong>
+            <button class="btn-mini" onclick="copyText(document.getElementById('refCodeLabel').innerText, 'Referral Code Copied!')">COPY INVITE CODE</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">PROFILE TRANSACTION HISTORY</div>
+          <div id="profileTxList"></div>
+        </div>
+      </div>
+
+      <!-- 7. ADMIN PANEL (admin@wcc.in) -->
+      <div id="screen-admin" class="screen">
+        <div class="card gold-border">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="sec-title" style="margin:0;">WCC ADMIN PANEL</div>
+              <div style="font-size:11px;color:var(--muted);">Logged in as admin@wcc.in</div>
+            </div>
+            <button class="btn-mini danger" onclick="switchScreen('home')">EXIT ADMIN</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">PENDING UTR DEPOSIT REQUESTS</div>
+          <div id="adminDepositQueue"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">KYC & ACCOUNT MODERATION</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:12px;">User KYC: <strong id="admKycState">NOT SUBMITTED</strong></span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-mini" style="border-color:var(--green);color:#86EFAC;" onclick="adminSetKyc('VERIFIED')">VERIFY KYC</button>
+              <button class="btn-mini danger" onclick="adminSetKyc('REJECTED')">REJECT KYC</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;">Account Status: <strong id="admAccState">ACTIVE</strong></span>
+            <button class="btn-mini danger" onclick="adminToggleBan()">TOGGLE HOLD / ACTIVE</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">CREATE & PUBLISH NEW MATCH</div>
+          <label>Teams (e.g. RCB vs KKR)</label>
+          <input id="admTeams" placeholder="RCB vs KKR" />
+          <label>Format</label>
+          <select id="admFormat">
+            <option value="T20">T20 / IPL 2026</option>
+            <option value="ODI">ODI</option>
+            <option value="TEST">TEST</option>
+            <option value="WPL">WPL</option>
+          </select>
+          <label>Start Time Label</label>
+          <input id="admTime" value="Starts at 7:30 PM" />
+          <button class="btn btn-blue" onclick="adminPublishMatch()">PUBLISH MATCH TO APP</button>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">DIRECT USER BALANCE ADJUSTER</div>
+          <label>Amount to Credit / Adjust (₹)</label>
+          <input id="admAdjustAmt" type="number" value="500" />
+          <button class="btn btn-green" onclick="adminAddBonusBalance()">ADD BALANCE TO CURRENT USER</button>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation -->
+      <div class="bottom-nav">
+        <button class="nav-btn active" id="nav-home" onclick="switchScreen('home')">🏠<span>Home</span></button>
+        <button class="nav-btn" id="nav-contests" onclick="switchScreen('contests')">🏆<span>Contests</span></button>
+        <button class="nav-btn" id="nav-wallet" onclick="switchScreen('wallet')">💰<span>Add Cash</span></button>
+        <button class="nav-btn" id="nav-leaderboard" onclick="switchScreen('leaderboard')">📊<span>Rankings</span></button>
+        <button class="nav-btn" id="nav-profile" onclick="switchScreen('profile')">👤<span>Profile</span></button>
+      </div>
+    </div>
+
+    <!-- RIGHT PC PANEL -->
+    <aside class="pc-side-panel">
+      <div class="card gold-border">
+        <div class="sec-title">💰 WALLET QUICK STATS</div>
+        <div class="tx-item"><span>Total Balance</span><strong style="color:var(--gold);font-size:15px;">₹<span id="pcTotalBal">0</span></strong></div>
+        <div class="tx-item"><span>Deposit</span><span>₹<span id="pcDepBal">0</span></span></div>
+        <div class="tx-item"><span>Winnings</span><span>₹<span id="pcWinBal">0</span></span></div>
+        <div class="tx-item"><span>Bonus</span><span>₹<span id="pcBonBal">0</span></span></div>
+        <div style="display:flex;gap:6px;margin-top:10px;">
+          <button class="btn-mini" style="flex:1;" onclick="quickAddFromPc(50)">+₹50</button>
+          <button class="btn-mini" style="flex:1;" onclick="quickAddFromPc(100)">+₹100</button>
+          <button class="btn-mini" style="flex:1;" onclick="quickAddFromPc(200)">+₹200</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">🧾 RECENT ACTIVITY</div>
+        <div id="pcRecentTx"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">👑 ADMIN CONTROL (admin@wcc.in)</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Approve UTRs, verify KYC, publish matches & adjust balances.</div>
+        <button class="btn btn-blue" style="margin-top:0;" onclick="openAdminGate()">OPEN ADMIN PANEL</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:40;place-items:center;padding:16px;">
+    <div class="card gold-border" style="width:100%;max-width:380px;">
+      <div class="sec-title">LOGIN / REGISTER ACCOUNT</div>
+      <label>Email ID (Use admin@wcc.in for Admin)</label>
+      <input id="authEmail" type="email" placeholder="user@example.com" />
+      <label>Password</label>
+      <input id="authPass" type="password" placeholder="••••••••" />
+      <button class="btn btn-gold" onclick="completeAuth()">LOGIN / REGISTER NOW</button>
+      <button class="btn btn-dark" onclick="document.getElementById('authModal').style.display='none'">CANCEL</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "wcc_web_state_v5";
+    const INR_PER_USDT = 86.0;
+    const basePlayers = [
+      { id: 1, name: "M. S. Dhoni", role: "WK", cr: 9.0, pts: 112, selPct: 86, form: "54,38,42", xi: true },
+      { id: 2, name: "R. Sharma", role: "BAT", cr: 10.5, pts: 88, selPct: 91, form: "68,14,49", xi: true },
+      { id: 3, name: "S. Yadav", role: "BAT", cr: 9.5, pts: 72, selPct: 79, form: "45,61,19", xi: true },
+      { id: 4, name: "R. Gaikwad", role: "BAT", cr: 9.5, pts: 65, selPct: 74, form: "39,52,27", xi: true },
+      { id: 5, name: "D. Conway", role: "BAT", cr: 9.0, pts: 58, selPct: 54, form: "28,44,31", xi: true },
+      { id: 6, name: "H. Pandya", role: "AR", cr: 9.5, pts: 84, selPct: 82, form: "41,56,36", xi: true },
+      { id: 7, name: "R. Jadeja", role: "AR", cr: 9.5, pts: 79, selPct: 77, form: "48,35,44", xi: true },
+      { id: 8, name: "M. Santner", role: "AR", cr: 8.5, pts: 52, selPct: 39, form: "22,31,18", xi: false },
+      { id: 9, name: "J. Bumrah", role: "BOW", cr: 10.0, pts: 95, selPct: 93, form: "62,54,48", xi: true },
+      { id: 10, name: "M. Pathirana", role: "BOW", cr: 8.5, pts: 64, selPct: 67, form: "34,47,29", xi: true },
+      { id: 11, name: "G. Coetzee", role: "BOW", cr: 8.5, pts: 48, selPct: 33, form: "19,28,24", xi: false }
+    ];
+
+    function makeTeamSlot(cId, vcId) {
+      return basePlayers.map((p, i) => ({
+        ...p,
+        sel: i < 11,
+        tag: p.id === cId ? "C" : (p.id === vcId ? "VC" : "")
+      }));
+    }
+
+    const defaultState = {
+      user: {
+        email: "player@wcc.in",
+        name: "Mridul Sharma",
+        fatherName: "Rajesh Sharma",
+        address: "Mirzapur, Uttar Pradesh, India",
+        favTeam: "CSK",
+        photo: "",
+        kycStatus: "NOT SUBMITTED",
+        accountStatus: "ACTIVE",
+        pan: "",
+        upiId: "",
+        fbProjectId: "wcc-fantasy",
+        streak: 1,
+        xp: 100,
+        entriesCount: 0,
+        userPoints: 384.5,
+        userRank: 24,
+        lastBonusClaim: ""
+      },
+      liveMatch: {
+        runs: 168,
+        wkts: 4,
+        balls: 110,
+        lastBall: "SIX by S. Yadav (+14 pts)",
+        ballsLog: ["1", "4", "W", "2", "6", "1"],
+        commentary: [
+          "18.2: S. Yadav launches it into deep mid-wicket for a HUGE SIX!",
+          "18.1: Tight single pushed toward long-off by R. Jadeja."
+        ]
+      },
+      wallet: { deposit: 140, winnings: 80, bonus: 100 },
+      matches: [
+        { id: "m1", t1: "CSK", t2: "MI", format: "T20", timer: "01h 24m 10s", time: "Starts at 7:30 PM", pool: "₹1.00 CR", entry: "₹30", filled: 68 },
+        { id: "m2", t1: "RCB", t2: "KKR", format: "T20", timer: "03h 45m 00s", time: "Starts at 11:00 PM", pool: "₹25 Lakhs", entry: "₹25", filled: 52 }
+      ],
+      deposits: [
+        { id: "d1", user: "Rahul Singh", amount: 500, utr: "435289124501", status: "PENDING" }
+      ],
+      transactions: [
+        { title: "Welcome Starter Bonus Credited", amount: "+₹100", color: "#4ADE80" },
+        { title: "UPI Deposit Verified", amount: "+₹140", color: "#4ADE80" }
+      ],
+      activeSlot: 0,
+      teamSlots: [
+        makeTeamSlot(1, 2),
+        makeTeamSlot(9, 6),
+        makeTeamSlot(3, 7)
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState;
+    if (!state.teamSlots) state.teamSlots = [makeTeamSlot(1, 2), makeTeamSlot(9, 6), makeTeamSlot(3, 7)];
+    let activeFormat = "ALL";
+
+    function currentPlayers() {
+      return state.teamSlots[state.activeSlot || 0];
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
+
+    function switchScreen(name) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      const target = document.getElementById("screen-" + name);
+      if (target) target.classList.add("active");
+      const nav = document.getElementById("nav-" + name);
+      if (nav) nav.classList.add("active");
+    }
+
+    function totalBal() {
+      return Number(state.wallet.deposit || 0) + Number(state.wallet.winnings || 0) + Number(state.wallet.bonus || 0);
+    }
+
+    function getNetworkFeeUsdt(net) {
+      if (net.includes("TRC20")) return 1.0;
+      return 0.5;
+    }
+
+    function updateUsdtConversionPreview() {
+      const inr = Math.max(0, Number(document.getElementById("inrToUsdtInput")?.value || 0));
+      const net = document.getElementById("usdtNetwork")?.value || "TRC20 (Tron)";
+      const fee = getNetworkFeeUsdt(net);
+      const grossUsdt = inr / INR_PER_USDT;
+      const netUsdt = Math.max(0, grossUsdt - fee);
+      const box = document.getElementById("usdtCalcBox");
+      if (box) {
+        box.innerHTML = `Rate: ₹${INR_PER_USDT.toFixed(2)} / USDT • Gross: ${grossUsdt.toFixed(2)} USDT • Fee: ${fee.toFixed(2)} USDT • Est. Receivable: <strong style="color:#38BDF8;">${netUsdt.toFixed(2)} USDT</strong>`;
+      }
+    }
+
+    function submitUsdtTransferRequest() {
+      const inr = Number(document.getElementById("inrToUsdtInput")?.value || 0);
+      const net = document.getElementById("usdtNetwork")?.value || "TRC20 (Tron)";
+      const addr = (document.getElementById("usdtDestAddress")?.value || "").trim();
+      const fee = getNetworkFeeUsdt(net);
+      const netUsdt = Math.max(0, (inr / INR_PER_USDT) - fee);
+
+      if (inr < 50) { showToast("Minimum ₹50 INR conversion required."); return; }
+      if (addr.length < 8) { showToast("Valid trading platform USDT address dalein."); return; }
+      if (totalBal() < inr) { showToast("Wallet mein itna INR balance nahi hai."); return; }
+
+      if (state.wallet.deposit >= inr) state.wallet.deposit -= inr;
+      else if (state.wallet.winnings >= inr) state.wallet.winnings -= inr;
+      else {
+        let rem = inr;
+        const fromDep = Math.min(state.wallet.deposit, rem);
+        state.wallet.deposit -= fromDep;
+        rem -= fromDep;
+        const fromWin = Math.min(state.wallet.winnings, rem);
+        state.wallet.winnings -= fromWin;
+        rem -= fromWin;
+        state.wallet.bonus = Math.max(0, state.wallet.bonus - rem);
+      }
+
+      const shortAddr = `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+      state.transactions.unshift({
+        title: `INR→USDT (${netUsdt.toFixed(2)} USDT • ${net.split(" ")[0]} → ${shortAddr})`,
+        amount: `-₹${inr}`,
+        color: "#38BDF8"
+      });
+      document.getElementById("usdtDestAddress").value = "";
+      saveState();
+      showToast(`Converted ₹${inr} → ${netUsdt.toFixed(2)} USDT transfer logged!`);
+    }
+
+    function rewardEngagement(xpGain, label) {
+      state.user.xp = Number(state.user.xp || 100) + xpGain;
+      state.user.streak = Math.max(1, Number(state.user.streak || 1));
+      if (label) showToast(`${label} (+${xpGain} XP)`);
+    }
+
+    function claimDailyBonus() {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      if (state.user.lastBonusClaim === todayKey) {
+        showToast("Aaj ka daily bonus already claim ho chuka hai!");
+        return;
+      }
+      state.user.lastBonusClaim = todayKey;
+      state.user.streak = Number(state.user.streak || 1) + 1;
+      state.wallet.bonus = Number(state.wallet.bonus || 0) + 25;
+      state.transactions.unshift({ title: `Daily Streak Bonus (Day ${state.user.streak})`, amount: "+₹25", color: "#4ADE80" });
+      rewardEngagement(30, "Daily ₹25 Bonus Credited!");
+      saveState();
+    }
+
+    function switchTeamSlot(idx) {
+      state.activeSlot = idx;
+      saveState();
+    }
+
+    function cloneActiveTeam() {
+      const src = currentPlayers();
+      const nextSlot = ((state.activeSlot || 0) + 1) % state.teamSlots.length;
+      state.teamSlots[nextSlot] = src.map(p => ({ ...p }));
+      state.activeSlot = nextSlot;
+      rewardEngagement(15, `Cloned into Team ${nextSlot + 1}`);
+      saveState();
+    }
+
+    function smartAutoPickXi() {
+      const list = currentPlayers();
+      list.forEach((p, idx) => {
+        p.sel = idx < 11;
+        p.tag = idx === 0 ? "C" : (idx === 1 ? "VC" : "");
+      });
+      rewardEngagement(25, "Smart 11-Player XI Ready");
+      saveState();
+    }
+
+    function rotateCaptainVc() {
+      const selected = currentPlayers().filter(p => p.sel);
+      if (selected.length < 2) { showToast("At least 2 players select karein!"); return; }
+      const cIdx = selected.findIndex(p => p.tag === "C");
+      const nextC = selected[(cIdx + 1) % selected.length];
+      const nextVc = selected[(cIdx + 2) % selected.length];
+      currentPlayers().forEach(p => { p.tag = ""; });
+      nextC.tag = "C";
+      nextVc.tag = "VC";
+      rewardEngagement(15, `C: ${nextC.name} • VC: ${nextVc.name}`);
+      saveState();
+    }
+
+    function oneTapInstantPlay() {
+      smartAutoPickXi();
+      const fee = 30;
+      if (totalBal() >= fee) {
+        if (state.wallet.bonus >= fee) state.wallet.bonus -= fee;
+        else if (state.wallet.deposit >= fee) state.wallet.deposit -= fee;
+        else state.wallet.winnings = Math.max(0, state.wallet.winnings - fee);
+        state.transactions.unshift({ title: "Instant Entry: Mega Grand League", amount: `-₹${fee}`, color: "#F87171" });
+      }
+      state.user.entriesCount = Number(state.user.entriesCount || 0) + 1;
+      state.user.userPoints = Number((Number(state.user.userPoints || 384.5) + 18.5).toFixed(1));
+      state.user.userRank = Math.max(1, Number(state.user.userRank || 24) - 4);
+      rewardEngagement(50, "Quick Entry Complete! Live Rank Updated");
+      saveState();
+      switchScreen("leaderboard");
+    }
+
+    function simulateNextBall() {
+      const outcomes = [
+        { runs: 6, wkt: 0, pts: 14, code: "6", dotClass: "six", text: "SIX by S. Yadav (+14 pts)" },
+        { runs: 4, wkt: 0, pts: 10, code: "4", dotClass: "four", text: "FOUR by R. Sharma (+10 pts)" },
+        { runs: 1, wkt: 0, pts: 4, code: "1", dotClass: "", text: "Single taken by R. Jadeja (+4 pts)" },
+        { runs: 0, wkt: 1, pts: 12, code: "W", dotClass: "wkt", text: "WICKET! J. Bumrah strikes (+12 pts)" }
+      ];
+      const pick = outcomes[Math.floor(Math.random() * outcomes.length)];
+      state.liveMatch.runs += pick.runs;
+      state.liveMatch.wkts = Math.min(10, state.liveMatch.wkts + pick.wkt);
+      state.liveMatch.balls += 1;
+      state.liveMatch.lastBall = pick.text;
+      state.liveMatch.ballsLog = [...(state.liveMatch.ballsLog || []).slice(-5), { code: pick.code, cls: pick.dotClass }];
+      const ovLabel = `${Math.floor(state.liveMatch.balls / 6)}.${state.liveMatch.balls % 6}`;
+      state.liveMatch.commentary = [`${ovLabel}: ${pick.text}`, ...(state.liveMatch.commentary || []).slice(0, 5)];
+      state.user.userPoints = Number((Number(state.user.userPoints || 384.5) + pick.pts).toFixed(1));
+      state.user.userRank = Math.max(1, Number(state.user.userRank || 24) - (pick.pts >= 10 ? 2 : 1));
+      rewardEngagement(10, pick.text);
+      saveState();
+    }
+
+    function togglePrizeSlab() {
+      const el = document.getElementById("prizeSlabBox");
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+
+    function quickAddFromPc(amt) {
+      switchScreen("wallet");
+      setDepositAmt(amt);
+    }
+
+    function filterMatches(fmt, el) {
+      activeFormat = fmt;
+      document.querySelectorAll("#screen-home .pill").forEach(p => p.classList.remove("active"));
+      if (el) el.classList.add("active");
+      renderMatches();
+    }
+
+    function renderMatches() {
+      const box = document.getElementById("matchesContainer");
+      const list = activeFormat === "ALL" ? state.matches : state.matches.filter(m => m.format === activeFormat);
+      if (!list.length) {
+        box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">No matches in ${activeFormat} right now.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(m => `
+        <div class="match-hero">
+          <div class="ribbon-row">
+            <span class="ribbon">[${m.format}] IPL 2026</span>
+            <span class="ribbon toss">TOSS OUT • LINEUPS</span>
+          </div>
+          <div class="teams-vs">
+            <div><div class="team-badge ${m.t1.toLowerCase()}">${m.t1}</div><strong>${m.t1}</strong></div>
+            <div><div class="timer-box">⏱ ${m.timer}</div><div style="font-size:11px;color:var(--muted);margin-top:4px;">${m.time}</div></div>
+            <div><div class="team-badge ${m.t2.toLowerCase()}">${m.t2}</div><strong>${m.t2}</strong></div>
+          </div>
+          <div style="background:rgba(15,23,42,0.85);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;">
+            <div style="font-weight:800;color:var(--gold-soft);font-size:13px;">MEGA CONTEST • WIN ${m.pool}</div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:${m.filled}%;"></div></div>
+            <div style="font-size:11px;color:var(--muted);">${m.filled}% Filled • Entry ${m.entry}</div>
+          </div>
+          <button class="btn btn-gold" onclick="openMatchContests('${m.t1} vs ${m.t2}')">MY TEAMS & JOIN CONTESTS →</button>
+        </div>
+      `).join("");
+    }
+
+    function openMatchContests(title) {
+      document.getElementById("contestMatchHeading").textContent = "CONTESTS: " + title;
+      switchScreen("contests");
+    }
+
+    function joinContestFlow(contestName, fee) {
+      if (totalBal() < fee) {
+        showToast("Insufficient balance! Please add cash first.");
+        switchScreen("wallet");
+        return;
+      }
+      if (state.wallet.bonus >= fee) state.wallet.bonus -= fee;
+      else if (state.wallet.deposit >= fee) state.wallet.deposit -= fee;
+      else state.wallet.winnings = Math.max(0, state.wallet.winnings - fee);
+      state.user.entriesCount = Number(state.user.entriesCount || 0) + 1;
+      state.transactions.unshift({ title: `Joined ${contestName}`, amount: `-₹${fee}`, color: "#F87171" });
+      rewardEngagement(40, `Entered ${contestName}`);
+      saveState();
+      switchScreen("team");
+    }
+
+    function joinPrivateCode() {
+      const code = document.getElementById("privateCodeInput").value.trim().toUpperCase();
+      if (code.length < 4) { showToast("Valid invite code dalein."); return; }
+      state.user.entriesCount = Number(state.user.entriesCount || 0) + 1;
+      rewardEngagement(30, `Joined Private League (${code})`);
+      saveState();
+      switchScreen("team");
+    }
+
+    function renderPitch() {
+      const players = currentPlayers();
+      const selList = players.filter(p => p.sel);
+      const wk = selList.filter(p => p.role === "WK").length;
+      const bat = selList.filter(p => p.role === "BAT").length;
+      const ar = selList.filter(p => p.role === "AR").length;
+      const bow = selList.filter(p => p.role === "BOW").length;
+      const usedCr = selList.reduce((acc, p) => acc + Number(p.cr || 0), 0);
+      const creditsLeft = (100 - usedCr).toFixed(1);
+
+      document.getElementById("selectedCount").textContent = selList.length;
+      document.getElementById("roleCreditMeter").textContent =
+        `WK:${wk} • BAT:${bat} • AR:${ar} • BOW:${bow} • Credits Left: ${creditsLeft}`;
+
+      [0, 1, 2].forEach(i => {
+        const el = document.getElementById("slot-" + i);
+        if (el) el.classList.toggle("active", state.activeSlot === i);
+      });
+
+      const roles = [
+        { key: "WK", label: "WICKET-KEEPER" },
+        { key: "BAT", label: "BATSMEN" },
+        { key: "AR", label: "ALL-ROUNDERS" },
+        { key: "BOW", label: "BOWLERS" }
+      ];
+      document.getElementById("pitchContainer").innerHTML = roles.map(r => {
+        const group = players.filter(p => p.role === r.key);
+        return `
+          <div class="pitch-cat">${r.label}</div>
+          <div class="pitch-row">
+            ${group.map(p => `
+              <div class="player-chip ${p.sel ? 'selected' : ''}" onclick="togglePlayer(${p.id})" ondblclick="cycleLeader(${p.id})">
+                ${p.tag === 'C' ? '<span class="badge-c">C 2x</span>' : ''}
+                ${p.tag === 'VC' ? '<span class="badge-vc">VC 1.5x</span>' : ''}
+                <div style="font-size:11px;font-weight:800;">${p.name}</div>
+                <div style="font-size:9px;color:#FDE047;">${p.cr} Cr • ${p.pts} Pts</div>
+                <div style="font-size:8px;color:#CBD5E1;">Sel ${p.selPct}% • ${p.xi ? 'XI' : 'Sub'}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function togglePlayer(id) {
+      const p = currentPlayers().find(x => x.id === id);
+      if (!p) return;
+      const count = currentPlayers().filter(x => x.sel).length;
+      if (!p.sel && count >= 11) { showToast("Max 11 players allowed!"); return; }
+      p.sel = !p.sel;
+      saveState();
+    }
+
+    function cycleLeader(id) {
+      const p = currentPlayers().find(x => x.id === id);
+      if (!p) return;
+      p.tag = p.tag === "" ? "C" : (p.tag === "C" ? "VC" : "");
+      saveState();
+    }
+
+    function saveFantasyTeam() {
+      const count = currentPlayers().filter(x => x.sel).length;
+      if (count !== 11) { showToast("Exact 11 players select karein!"); return; }
+      rewardEngagement(35, `Team ${(state.activeSlot || 0) + 1} Saved`);
+      saveState();
+      switchScreen("leaderboard");
+    }
+
+    function setDepositAmt(val) {
+      document.getElementById("depAmount").value = val;
+    }
+
+    function submitUtrDeposit() {
+      const amt = Number(document.getElementById("depAmount").value || 0);
+      const utr = document.getElementById("depUtr").value.trim();
+      if (amt < 10) { showToast("Minimum deposit ₹10 hai."); return; }
+      if (utr.length < 8) { showToast("Valid UTR number dalein."); return; }
+      state.deposits.unshift({
+        id: "d_" + Date.now(),
+        user: state.user.name || state.user.email,
+        amount: amt,
+        utr: utr,
+        status: "PENDING"
+      });
+      state.transactions.unshift({ title: `UPI Deposit (UTR: ${utr}) [PENDING]`, amount: `+₹${amt}`, color: "#FACC15" });
+      document.getElementById("depUtr").value = "";
+      saveState();
+      showToast("UTR submitted! Admin approval pending.");
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.user.photo = reader.result;
+        saveState();
+        showToast("Profile photo updated!");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveUserProfile() {
+      state.user.name = document.getElementById("profName").value.trim() || "WCC Player";
+      state.user.fatherName = document.getElementById("profFather").value.trim();
+      state.user.email = document.getElementById("profEmail").value.trim() || state.user.email;
+      state.user.address = document.getElementById("profAddress").value.trim();
+      state.user.favTeam = document.getElementById("profFavTeam").value.trim().toUpperCase() || "CSK";
+      rewardEngagement(20, "Profile Details Saved");
+      saveState();
+    }
+
+    function requestUserWithdrawal() {
+      const pan = document.getElementById("kycPan").value.trim().toUpperCase();
+      const upi = document.getElementById("withdrawUpi").value.trim();
+      const amt = Number(document.getElementById("withdrawAmt").value || 0);
+      if (pan) { state.user.pan = pan; state.user.kycStatus = "PENDING"; }
+      if (upi) state.user.upiId = upi;
+      if (amt > 0) {
+        if (amt < 100 || amt > totalBal()) { showToast("Check balance & min ₹100 limit."); return; }
+        state.wallet.winnings = Math.max(0, state.wallet.winnings - amt);
+        state.transactions.unshift({ title: `Withdrawal (${upi || 'UPI'})`, amount: `-₹${amt}`, color: "#F87171" });
+        document.getElementById("withdrawAmt").value = "";
+        showToast(`Withdrawal ₹${amt} requested!`);
+      } else {
+        showToast("KYC & UPI details updated!");
+      }
+      saveState();
+    }
+
+    function connectFirebaseCloud() {
+      const pid = document.getElementById("fbProjectId").value.trim() || "wcc-fantasy";
+      state.user.fbProjectId = pid;
+      saveState();
+      showToast(`Linked to Firebase Project: ${pid}`);
+    }
+
+    function openAuthModal() {
+      document.getElementById("authEmail").value = state.user.email;
+      document.getElementById("authModal").style.display = "grid";
+    }
+
+    function completeAuth() {
+      const em = document.getElementById("authEmail").value.trim();
+      if (!em) { showToast("Email ID enter karein."); return; }
+      state.user.email = em;
+      document.getElementById("authModal").style.display = "none";
+      saveState();
+      showToast("Logged in as " + em);
+    }
+
+    function openAdminGate() {
+      if ((state.user.email || "").toLowerCase() !== "admin@wcc.in") {
+        showToast("Admin access sirf admin@wcc.in ke liye hai. Pehle Login mein admin@wcc.in dalein.");
+        openAuthModal();
+        return;
+      }
+      switchScreen("admin");
+    }
+
+    function approveDeposit(id) {
+      const req = state.deposits.find(d => d.id === id);
+      if (!req || req.status !== "PENDING") return;
+      req.status = "APPROVED";
+      state.wallet.deposit += Number(req.amount);
+      state.transactions.unshift({ title: `Admin Approved UTR ${req.utr}`, amount: `+₹${req.amount}`, color: "#4ADE80" });
+      saveState();
+      showToast(`Approved ₹${req.amount}!`);
+    }
+
+    function rejectDeposit(id) {
+      const req = state.deposits.find(d => d.id === id);
+      if (!req) return;
+      req.status = "REJECTED";
+      saveState();
+      showToast("Deposit rejected.");
+    }
+
+    function adminSetKyc(status) {
+      state.user.kycStatus = status;
+      saveState();
+      showToast(`KYC marked as ${status}`);
+    }
+
+    function adminToggleBan() {
+      state.user.accountStatus = state.user.accountStatus === "ACTIVE" ? "ON_HOLD" : "ACTIVE";
+      saveState();
+      showToast(`Account status: ${state.user.accountStatus}`);
+    }
+
+    function adminPublishMatch() {
+      const raw = document.getElementById("admTeams").value.trim();
+      const fmt = document.getElementById("admFormat").value;
+      const tm = document.getElementById("admTime").value.trim();
+      if (!raw.includes("vs")) { showToast("Format: TEAM1 vs TEAM2"); return; }
+      const parts = raw.split(/vs/i);
+      state.matches.unshift({
+        id: "m_" + Date.now(),
+        t1: parts[0].trim().toUpperCase(),
+        t2: parts[1].trim().toUpperCase(),
+        format: fmt,
+        timer: "02h 15m 00s",
+        time: tm || "Starts at 7:30 PM",
+        pool: "₹50 Lakhs",
+        entry: "₹35",
+        filled: 24
+      });
+      document.getElementById("admTeams").value = "";
+      saveState();
+      showToast("New match published live!");
+    }
+
+    function adminAddBonusBalance() {
+      const amt = Number(document.getElementById("admAdjustAmt").value || 0);
+      if (amt <= 0) return;
+      state.wallet.bonus += amt;
+      state.transactions.unshift({ title: "Admin Bonus Credit", amount: `+₹${amt}`, color: "#4ADE80" });
+      saveState();
+      showToast(`Added ₹${amt} bonus balance!`);
+    }
+
+    function copyText(txt, msg) {
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      showToast(msg);
+    }
+
+    function renderAll() {
+      const bal = totalBal();
+      const xp = Number(state.user.xp || 100);
+      const lvl = Math.max(1, Math.floor(xp / 100));
+      const streak = Number(state.user.streak || 1);
+      const overs = `${Math.floor(state.liveMatch.balls / 6)}.${state.liveMatch.balls % 6}`;
+      const crr = ((state.liveMatch.runs / Math.max(1, state.liveMatch.balls)) * 6).toFixed(2);
+
+      document.getElementById("topBalance").textContent = bal;
+      document.getElementById("walletMainBalance").textContent = bal.toFixed(2);
+      document.getElementById("balDeposit").textContent = state.wallet.deposit;
+      document.getElementById("balWinnings").textContent = state.wallet.winnings;
+      document.getElementById("balBonus").textContent = state.wallet.bonus;
+      document.getElementById("topUserSub").textContent = `LVL ${lvl} • 🔥 ${streak}d • ${state.user.email}`;
+
+      document.getElementById("pcTotalBal").textContent = bal.toFixed(2);
+      document.getElementById("pcDepBal").textContent = state.wallet.deposit;
+      document.getElementById("pcWinBal").textContent = state.wallet.winnings;
+      document.getElementById("pcBonBal").textContent = state.wallet.bonus;
+      document.getElementById("pcStreak").textContent = streak;
+      document.getElementById("pcLevel").textContent = lvl;
+      document.getElementById("pcXp").textContent = xp;
+
+      document.getElementById("pcLiveScore").innerHTML = `MI ${state.liveMatch.runs}/${state.liveMatch.wkts} <span style="font-size:12px;color:var(--muted);">(${overs} Ov)</span>`;
+      document.getElementById("pcBallFeed").textContent = `Last ball: ${state.liveMatch.lastBall}`;
+      document.getElementById("liveScoreBig").innerHTML = `MI ${state.liveMatch.runs}/${state.liveMatch.wkts} <span style="font-size:13px;font-weight:500;color:var(--muted);">(${overs} Overs)</span>`;
+      document.getElementById("liveBallSub").textContent = `Last ball: ${state.liveMatch.lastBall} • CRR: ${crr}`;
+
+      const ballsHtml = (state.liveMatch.ballsLog || []).map(b => {
+        const item = typeof b === "string" ? { code: b, cls: b === "6" ? "six" : (b === "4" ? "four" : (b === "W" ? "wkt" : "")) } : b;
+        return `<div class="ball-dot ${item.cls || ''}">${item.code}</div>`;
+      }).join("");
+      document.getElementById("pcOverBalls").innerHTML = ballsHtml;
+      document.getElementById("mobileOverBalls").innerHTML = ballsHtml;
+
+      document.getElementById("commentaryFeed").innerHTML = (state.liveMatch.commentary || []).map(line => `
+        <div class="tx-item"><span style="color:#CBD5E1;">${line}</span></div>
+      `).join("");
+
+      document.getElementById("profName").value = state.user.name || "";
+      document.getElementById("profFather").value = state.user.fatherName || "";
+      document.getElementById("profEmail").value = state.user.email || "";
+      document.getElementById("profAddress").value = state.user.address || "";
+      document.getElementById("profFavTeam").value = state.user.favTeam || "CSK";
+      document.getElementById("fbProjectId").value = state.user.fbProjectId || "wcc-fantasy";
+      document.getElementById("profileDisplayHeader").textContent = state.user.name || "WCC Player";
+      document.getElementById("profileSubHeader").textContent = `${state.user.email} • Fav: ${state.user.favTeam || 'CSK'}`;
+      document.getElementById("kycBadge").textContent = state.user.kycStatus || "NOT SUBMITTED";
+      document.getElementById("admKycState").textContent = state.user.kycStatus || "NOT SUBMITTED";
+      document.getElementById("admAccState").textContent = state.user.accountStatus || "ACTIVE";
+      document.getElementById("kycPan").value = state.user.pan || "";
+      document.getElementById("withdrawUpi").value = state.user.upiId || "";
+      if (state.user.photo) document.getElementById("profileAvatar").src = state.user.photo;
+
+      const txHtml = state.transactions.map(t => `
+        <div class="tx-item"><span>${t.title}</span><strong style="color:${t.color};">${t.amount}</strong></div>
+      `).join("");
+      document.getElementById("walletTxList").innerHTML = txHtml;
+      document.getElementById("profileTxList").innerHTML = txHtml;
+      document.getElementById("pcRecentTx").innerHTML = state.transactions.slice(0, 4).map(t => `
+        <div class="tx-item"><span>${t.title}</span><strong style="color:${t.color};">${t.amount}</strong></div>
+      `).join("");
+
+      document.getElementById("leaderboardList").innerHTML = [
+        { rank: 1, name: "DreamTeam11", pts: "412.0 Pts", prize: "₹10 Lakhs" },
+        { rank: 2, name: "CricketBoss", pts: "408.5 Pts", prize: "₹5 Lakhs" },
+        { rank: 3, name: "RohitFan45", pts: "401.0 Pts", prize: "₹2.5 Lakhs" },
+        { rank: state.user.userRank || 24, name: `${state.user.name} (YOU)`, pts: `${Number(state.user.userPoints || 384.5).toFixed(1)} Pts`, prize: "₹2,500" }
+      ].map(r => `
+        <div class="tx-item">
+          <div><strong>#${r.rank} ${r.name}</strong><div style="font-size:11px;color:var(--muted);">${r.pts}</div></div>
+          <strong style="color:#4ADE80;">${r.prize}</strong>
+        </div>
+      `).join("");
+
+      document.getElementById("adminDepositQueue").innerHTML = state.deposits.map(d => `
+        <div class="card" style="background:#131D31;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;">
+            <strong>${d.user} — ₹${d.amount}</strong>
+            <span style="font-size:11px;color:var(--gold);">${d.status}</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin:4px 0;">UTR: ${d.utr}</div>
+          ${d.status === 'PENDING' ? `
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <button class="btn btn-green" style="margin:0;padding:7px;" onclick="approveDeposit('${d.id}')">APPROVE</button>
+              <button class="btn btn-red" style="margin:0;padding:7px;" onclick="rejectDeposit('${d.id}')">REJECT</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join("");
+
+      renderMatches();
+      renderPitch();
+      updateUsdtConversionPreview();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
