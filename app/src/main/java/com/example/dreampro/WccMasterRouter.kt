@@ -1,6 +1,8 @@
 package com.example.dreampro
 
+import android.app.Activity
 import android.app.AlertDialog
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.widget.Button
 import android.widget.EditText
@@ -9,8 +11,91 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 
 object WccMasterRouter {
+
+    private fun isCurrentUserAdmin(): Boolean {
+        val email = FirebaseAuth.getInstance().currentUser?.email?.trim()?.lowercase()
+        return email == "admin@wcc.in"
+    }
+
+    private fun logAdminAudit(actionType: String, targetId: String, details: String) {
+        val adminEmail = FirebaseAuth.getInstance().currentUser?.email ?: "admin@wcc.in"
+        val entry = hashMapOf(
+            "adminEmail" to adminEmail,
+            "actionType" to actionType,
+            "targetId" to targetId,
+            "details" to details,
+            "createdAt" to System.currentTimeMillis()
+        )
+        FirebaseFirestore.getInstance().collection("admin_audit_logs").add(entry)
+    }
+
+    private fun highlightTabsFallback(activity: Activity, activeTabId: String) {
+        val tabs = listOf("navHome", "navMyContests", "navAddCash", "navLeaderboard", "navMoreProfile")
+        for (name in tabs) {
+            val resId = activity.resources.getIdentifier(name, "id", activity.packageName)
+            val tv = activity.findViewById<TextView?>(resId) ?: continue
+            tv.setTextColor(
+                if (name == activeTabId) Color.parseColor("#FCE08B")
+                else Color.parseColor("#94A3B8")
+            )
+        }
+    }
+
+    private fun bindLiveWalletFallback(activity: Activity) {
+        val db = FirebaseFirestore.getInstance()
+        val user = FirebaseAuth.getInstance().currentUser ?: return
+
+        fun id(name: String): Int =
+            activity.resources.getIdentifier(name, "id", activity.packageName)
+
+        val walletChip = activity.findViewById<TextView?>(id("tvWalletChip"))
+        val totalBalanceTv = activity.findViewById<TextView?>(id("tvTotalWalletBalance"))
+        val contestWalletTv = activity.findViewById<TextView?>(id("tvContestWalletBalance"))
+        val adminEmailTv = activity.findViewById<TextView?>(id("tvAdminLoggedInEmail"))
+        val recentTxTv = activity.findViewById<TextView?>(id("tvRecentTransactions"))
+
+        adminEmailTv?.text = "Logged in as ${user.email ?: "admin@wcc.in"}"
+
+        db.collection("users").document(user.uid)
+            .addSnapshotListener { snap, err ->
+                if (err != null || snap == null || !snap.exists()) return@addSnapshotListener
+                val bal = snap.getDouble("balance")
+                    ?: snap.getDouble("walletBalance")
+                    ?: (snap.getLong("balance")?.toDouble() ?: 0.0)
+                walletChip?.text = "₹${bal.toInt()} +"
+                totalBalanceTv?.text = "Total Balance: ₹${String.format("%.2f", bal)}"
+                contestWalletTv?.text = "Wallet: ₹${bal.toInt()}"
+            }
+
+        if (recentTxTv != null) {
+            db.collection("users").document(user.uid)
+                .collection("transactions")
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .limit(10)
+                .addSnapshotListener { snaps, err ->
+                    if (err != null || snaps == null || snaps.isEmpty) return@addSnapshotListener
+                    recentTxTv.text = snaps.documents.joinToString("\n") { d ->
+                        val title = d.getString("title") ?: (d.getString("type") ?: "Transaction")
+                        val amt = d.getDouble("amount") ?: (d.getLong("amount")?.toDouble() ?: 0.0)
+                        val st = d.getString("status") ?: "COMPLETED"
+                        "• $title ($st) — ₹${String.format("%.0f", amt)}"
+                    }
+                }
+        }
+    }
+
+    private fun invokeIfAvailable(className: String, methodName: String, arg: Any) {
+        try {
+            val clazz = Class.forName("com.example.dreampro.$className")
+            val instance = clazz.getField("INSTANCE").get(null)
+            val method = clazz.methods.firstOrNull { it.name == methodName && it.parameterTypes.size == 1 }
+            method?.invoke(instance, arg)
+        } catch (_: Throwable) {
+        }
+    }
 
     fun openStadiumScreen(activity: ComponentActivity, layoutName: String, activeTabId: String = "navHome") {
         val resId = activity.resources.getIdentifier(layoutName, "layout", activity.packageName)
@@ -22,12 +107,15 @@ object WccMasterRouter {
         val root = LayoutInflater.from(activity).inflate(resId, null)
         activity.setContentView(root)
 
-        WccUiPolishManager.highlightBottomTab(activity, activeTabId)
-        WccLiveDataBinder.bindLiveUserAndWallet(activity)
-        StadiumHomeUiBinder.bindIfPresent(activity)
+        highlightTabsFallback(activity, activeTabId)
+        invokeIfAvailable("WccUiPolishManager", "highlightBottomTab", activeTabId)
+
+        bindLiveWalletFallback(activity)
+        invokeIfAvailable("WccLiveDataBinder", "bindLiveUserAndWallet", activity)
+        invokeIfAvailable("StadiumHomeUiBinder", "bindIfPresent", activity)
 
         if (layoutName == "activity_wcc_user_profile") {
-            UserProfileManager.bindProfileScreen(activity)
+            invokeIfAvailable("UserProfileManager", "bindProfileScreen", activity)
         }
         if (layoutName == "activity_wcc_admin_panel") {
             bindAdminScreenActions(activity)
@@ -40,7 +128,6 @@ object WccMasterRouter {
         activity.resources.getIdentifier(name, "id", activity.packageName)
 
     private fun bindGlobalNavigation(activity: ComponentActivity, currentLayout: String) {
-        // Bottom Tabs
         activity.findViewById<TextView?>(id(activity, "navHome"))?.setOnClickListener {
             openStadiumScreen(activity, "activity_wcc_stadium_home", "navHome")
         }
@@ -57,7 +144,6 @@ object WccMasterRouter {
             openStadiumScreen(activity, "activity_wcc_user_profile", "navMoreProfile")
         }
 
-        // Top Bar & Action Buttons
         activity.findViewById<TextView?>(id(activity, "tvWalletChip"))?.setOnClickListener {
             openStadiumScreen(activity, "activity_wcc_wallet", "navAddCash")
         }
@@ -78,7 +164,6 @@ object WccMasterRouter {
             openStadiumScreen(activity, "activity_wcc_leaderboard", "navLeaderboard")
         }
 
-        // Top Menu -> Quick Switcher including Admin Panel (admin@wcc.in)
         activity.findViewById<TextView?>(id(activity, "btnTopMenu"))?.setOnClickListener {
             val options = arrayOf(
                 "Stadium Home",
@@ -100,7 +185,7 @@ object WccMasterRouter {
                         4 -> openStadiumScreen(activity, "activity_wcc_leaderboard", "navLeaderboard")
                         5 -> openStadiumScreen(activity, "activity_wcc_user_profile", "navMoreProfile")
                         6 -> {
-                            if (AdminOperationsManager.isAdminSession()) {
+                            if (isCurrentUserAdmin()) {
                                 openStadiumScreen(activity, "activity_wcc_admin_panel", "navHome")
                             } else {
                                 Toast.makeText(activity, "Admin access sirf admin@wcc.in ke liye hai.", Toast.LENGTH_LONG).show()
@@ -111,7 +196,6 @@ object WccMasterRouter {
                 .show()
         }
 
-        // Back arrows on sub-screens return to Stadium Home
         val backIds = listOf("tvContestBack", "tvTeamBack", "tvWalletBack", "tvLeaderboardBack", "tvProfileBack")
         for (bId in backIds) {
             activity.findViewById<TextView?>(id(activity, bId))?.setOnClickListener {
@@ -121,7 +205,6 @@ object WccMasterRouter {
             }
         }
 
-        // Top Logout
         activity.findViewById<TextView?>(id(activity, "btnTopLogout"))?.setOnClickListener {
             FirebaseAuth.getInstance().signOut()
             Toast.makeText(activity, "Logged out", Toast.LENGTH_SHORT).show()
@@ -135,6 +218,10 @@ object WccMasterRouter {
         }
 
         activity.findViewById<Button?>(id(activity, "btnPublishMatchToApp"))?.setOnClickListener {
+            if (!isCurrentUserAdmin()) {
+                Toast.makeText(activity, "Sirf admin@wcc.in hi match publish kar sakta hai.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
             val teams = activity.findViewById<EditText?>(id(activity, "etAdminMatchTeams"))?.text?.toString()?.trim().orEmpty()
             val fmt = activity.findViewById<EditText?>(id(activity, "etAdminMatchFormat"))?.text?.toString()?.trim().orEmpty()
             val timeStr = activity.findViewById<EditText?>(id(activity, "etAdminMatchTime"))?.text?.toString()?.trim().orEmpty()
@@ -153,7 +240,7 @@ object WccMasterRouter {
             )
             FirebaseFirestore.getInstance().collection("matches").add(matchDoc)
                 .addOnSuccessListener {
-                    AdminOperationsManager.logAdminAction("PUBLISH_MATCH", it.id, "$teams ($fmt)")
+                    logAdminAudit("PUBLISH_MATCH", it.id, "$teams ($fmt)")
                     Toast.makeText(activity, "Match '$teams' published live!", Toast.LENGTH_SHORT).show()
                 }
                 .addOnFailureListener { e ->
