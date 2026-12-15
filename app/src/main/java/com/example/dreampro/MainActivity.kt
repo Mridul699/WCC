@@ -26,6 +26,9 @@ class MainActivity : AppCompatActivity() {
         FirestoreCacheManager.enableOfflinePersistence()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser != null) {
+            WccMasterRouter.openStadiumScreen(this, "activity_wcc_stadium_home", "navHome")
+        }
 
         auth = FirebaseAuth.getInstance()
         db = FirebaseFirestore.getInstance()
